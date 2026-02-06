@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌹 For You</title>
+
+<style>
+:root{
+  --pink:#ff4d6d;
+}
+
+body{
+  margin:0;
+  height:100vh;
+  background:linear-gradient(135deg,#ff9aa2,#ff4d6d);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  font-family:"Poppins",sans-serif;
+  overflow:hidden;
+  text-align:center;
+  transition:background 5s ease;
+}
+
+.night{
+  background:radial-gradient(circle at top,#2b1055,#0f2027);
+}
+
+h1,h2{
+  color:white;
+  text-shadow:0 0 15px rgba(255,77,109,.6);
+}
+
+.buttons{
+  position:relative;
+  width:100%;
+  height:260px;
+}
+
+button{
+  font-size:1.1em;
+  padding:14px 32px;
+  border-radius:40px;
+  border:none;
+  cursor:pointer;
+  transition:.4s;
+}
+
+#yes{
+  background:var(--pink);
+  color:white;
+  animation:pulse 1.5s infinite;
+}
+
+@keyframes pulse{
+  0%{transform:scale(1)}
+  50%{transform:scale(1.1)}
+  100%{transform:scale(1)}
+}
+
+#no{
+  background:white;
+  color:var(--pink);
+  position:absolute;
+  left:50%;
+  top:120px;
+  opacity:1;
+}
+
+.whisper{
+  position:absolute;
+  font-size:.8em;
+  color:white;
+  opacity:.7;
+  pointer-events:none;
+  animation:fade 1.5s forwards;
+}
+
+@keyframes fade{
+  to{opacity:0;transform:translateY(-20px)}
+}
+
+.letter{
+  max-width:330px;
+  background:rgba(255,255,255,.12);
+  padding:22px;
+  border-radius:18px;
+  font-family:"Comic Sans MS",cursive;
+  color:white;
+  text-shadow:1px 1px #000;
+  white-space:pre-wrap;
+  line-height:1.6;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Happy Rose Day, PRENA💗 🌹</h1>
+<h2 id="msg">Will you accept this rose?</h2>
+
+<div class="buttons">
+  <button id="yes">Yes 🌹</button>
+  <button id="no">No 😅</button>
+</div>
+
+<audio id="music" loop>
+  <source src="https://assets.mixkit.co/music/preview/mixkit-romantic-soft-piano-83.mp3">
+</audio>
+
+<script>
+const name = "PRENA💗";
+const whispers = ["almost…","don’t run","you know","stay…","💗"];
+
+let noClicks = 0;
+let yesScale = 1;
+let noOpacity = 1;
+
+const no = document.getElementById("no");
+const yes = document.getElementById("yes");
+const msg = document.getElementById("msg");
+const music = document.getElementById("music");
+
+// Day → Night
+setTimeout(()=>document.body.classList.add("night"),5000);
+
+/* 🚫 NO BUTTON (PERMANENT SAFE VERSION) */
+no.onclick = (e) => {
+  noClicks++;
+
+  noOpacity -= 0.08;
+  if(noOpacity < 0.4) noOpacity = 0.4;
+  no.style.opacity = noOpacity;
+
+  const w = document.createElement("div");
+  w.className = "whisper";
+  w.innerText = whispers[Math.floor(Math.random()*whispers.length)];
+  w.style.left = (e.clientX || window.innerWidth/2) + "px";
+  w.style.top  = (e.clientY || window.innerHeight/2) + "px";
+  document.body.appendChild(w);
+  setTimeout(()=>w.remove(),1200);
+
+  const padding = 20;
+  const maxX = window.innerWidth - no.offsetWidth - padding;
+  const maxY = window.innerHeight - no.offsetHeight - padding;
+
+  const x = Math.max(padding, Math.random()*maxX);
+  const y = Math.max(padding, Math.random()*maxY);
+
+  no.style.left = x + "px";
+  no.style.top  = y + "px";
+
+  yesScale += 0.07;
+  yes.style.transform = `scale(${yesScale})`;
+
+  const texts = [
+    "Hey 😜",
+    "Still thinking?",
+    "I’ll wait…",
+    "Take your time 💭"
+  ];
+  msg.innerText = texts[Math.min(noClicks-1,texts.length-1)];
+};
+
+/* 💖 YES BUTTON */
+yes.onclick = () => {
+  music.volume = 0;
+  music.play();
+  let v = 0;
+  const fade = setInterval(()=>{
+    v += 0.05;
+    music.volume = v;
+    if(v >= 1) clearInterval(fade);
+  },200);
+
+  document.body.innerHTML = `
+    <h1>💖</h1>
+    <p style="color:white">Choose…</p>
+    <div>
+      <button onclick="letter()">💌 Letter</button>
+      <button onclick="memory()">🌸 Memory</button>
+    </div>`;
+};
+
+/* 💌 LETTER */
+function letter(){
+  document.body.innerHTML = `<div class="letter" id="l"></div>`;
+  const text =
+`Dear ${name},
+
+This rose isn’t just a flower.
+It’s a feeling.
+A promise.
+And a quiet hope.
+
+🌹`;
+
+  let i = 0;
+  const t = setInterval(()=>{
+    document.getElementById("l").innerText += text[i];
+    i++;
+    if(i >= text.length) clearInterval(t);
+  },60);
+}
+
+/* 🌸 MEMORY */
+function memory(){
+  const hour = new Date().getHours();
+  const end = hour >= 18 ? "Good night 🌙" : "Have a beautiful day ☀️";
+  document.body.innerHTML = `
+    <h1>${end}</h1>
+    <p style="color:white">I’m glad you came here.</p>`;
+}
+</script>
+
+</body>
+</html>
